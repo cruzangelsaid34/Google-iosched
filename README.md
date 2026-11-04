@@ -14,3 +14,8 @@ Edita `window.IOSCHED_LIVE` al final de `index.html`:
 - `every`: ms entre consultas
 
 Sin fuentes, el reloj, el estado LIVE y la sincronización entre pestañas funcionan igual.
+
+## Inicio de sesión con Google
+Usa Google Identity Services con el client ID configurado en `index.html` (`const GID`).
+En Google Cloud Console → Credenciales → tu cliente OAuth, agrega en "Orígenes autorizados de JavaScript"
+la URL de tu sitio (p. ej. `https://TU_USUARIO.github.io`). No funciona abriendo el archivo con `file://`.

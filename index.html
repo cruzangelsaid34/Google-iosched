@@ -825,6 +825,16 @@ const _vf=viewFeed;viewFeed=function(){_vf();const soc=$('#main .soc');if(!soc)r
 const _vc=viewCodelabs;viewCodelabs=function(){_vc();const p=$('#main .panel');if(!p)return;
  p.insertAdjacentHTML('afterend',`<div class="cs"><input type="search" id="cq" placeholder="${esc(t('cl_search'))}"></div>`);
  $('#cq').oninput=e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#main .cl').forEach(c=>{c.style.display=!q||c.textContent.toLowerCase().includes(q)?'':'none'})}};
+// --- Inicio de sesión con Google (Google Identity Services)
+const GID='180603573320-02mmvr7iafpop549a33582dpqjkppm83.apps.googleusercontent.com';
+let gisP=null;const gis=()=>gisP||(gisP=new Promise(r=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>r(true);s.onerror=()=>{gisP=null;r(false)};document.head.appendChild(s)}));
+function jwt(c){const b=c.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))))}
+function onCred(r){try{const u=jwt(r.credential);P.user={name:u.name||u.email,email:u.email,picture:u.picture||''};savePrefs();closeDlg();if(!P.onboarded||$('#onb').innerHTML)drawOnb();render(true)}catch(e){toast('Error')}}
+signInDlg=function(){openDlg(`<h2>${esc(t('sign_in'))}</h2><p>${esc(t('dialog_sign_in_content'))}</p><div id="gbtn" style="min-height:44px;display:flex;justify-content:center"></div><div class="row"><button class="btn" data-act="closedlg">${esc(t('cancel'))}</button></div>`);
+ gis().then(ok=>{const b=$('#gbtn');if(!b)return;if(!ok||!window.google){b.textContent=esc(t('no_network_connection'));return}
+  google.accounts.id.initialize({client_id:GID,callback:onCred,auto_select:false});
+  google.accounts.id.renderButton(b,{theme:'outline',size:'large',shape:'pill',text:'signin_with',width:260,locale:P.lang})})};
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="dosignout"]')&&window.google)try{google.accounts.id.disableAutoSelect()}catch(x){}});
 pill();decorate();pull();loop();
 if(R.name==='info'||R.name==='feed'||R.name==='codelabs')render(true);
 })();
