@@ -1,9 +1,11 @@
 # Google I/O 2026 · iosched web
 
-Port web de la app iosched (Google I/O 2026). Un solo archivo: `index.html`.
+Versión web instalable (PWA) de la app iosched de Google I/O, en un solo archivo: `index.html`.
+
+![Schedule](docs/schedule.png)
 
 ## Publicar en GitHub Pages
-1. Sube estos archivos a un repo.
+1. Sube **todos** los archivos de este repo a la raíz.
 2. Settings → Pages → Branch `main` / root.
 
 ## Tiempo real
@@ -16,6 +18,15 @@ Edita `window.IOSCHED_LIVE` al final de `index.html`:
 Sin fuentes, el reloj, el estado LIVE y la sincronización entre pestañas funcionan igual.
 
 ## Inicio de sesión con Google
-Usa Google Identity Services con el client ID configurado en `index.html` (`const GID`).
+Usa Google Identity Services con el client ID de `index.html` (`const GID`).
 En Google Cloud Console → Credenciales → tu cliente OAuth, agrega en "Orígenes autorizados de JavaScript"
-la URL de tu sitio (p. ej. `https://TU_USUARIO.github.io`). No funciona abriendo el archivo con `file://`.
+`https://eofjsdev.github.io` (sin ruta ni `/` final). No funciona con `file://`.
+
+## App instalable (PWA)
+Incluye `manifest.webmanifest`, `sw.js` (funciona sin conexión) e iconos. Se instala desde Chrome/Edge
+(menú → Instalar app, o el botón "Instalar app" en Configuración). En iPhone: Compartir → Agregar a inicio.
+Requiere HTTPS (GitHub Pages lo da).
+
+## Créditos y licencia
+Basado en [Google I/O iosched](https://github.com/google/iosched), licenciado bajo Apache License 2.0
+(ver `LICENSE`). Este proyecto no está afiliado a Google.
