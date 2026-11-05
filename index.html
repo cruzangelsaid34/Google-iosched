@@ -847,7 +847,12 @@ if(R.name==='info'||R.name==='feed'||R.name==='codelabs')render(true);
 </script>
 
 <style>
-.wm{display:inline-flex;align-items:center;background:#1a73e8;border-radius:10px;padding:7px 12px}.wm svg,.rail .logo .wm svg,.drawer .logo .wm svg{height:20px;width:auto;display:block}.rail .logo>svg,.drawer .logo>svg{display:none}
+.wm{display:inline-flex;align-items:center;background:#1a73e8;border-radius:10px;padding:7px 12px}#nl{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);color:var(--tx2);font-size:13px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}
+#nl.on{opacity:1;visibility:visible;pointer-events:auto}
+#nl .pb{width:140px;height:4px;border-radius:2px;background:rgba(128,134,139,.25);overflow:hidden;position:relative}
+#nl .pb::before{content:"";position:absolute;inset:0 auto 0 0;width:45%;border-radius:2px;background:linear-gradient(90deg,#1a73e8,#069f86,#27e5fd,#fcd230,#ff6c00);animation:spP 1.1s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#nl .pb::before{animation:none;width:100%}}
+.wm svg,.rail .logo .wm svg,.drawer .logo .wm svg{height:20px;width:auto;display:block}.rail .logo>svg,.drawer .logo>svg{display:none}
 
 </style>
 <script>
@@ -865,6 +870,53 @@ addEventListener('appinstalled',()=>{ip=null;document.querySelectorAll('[data-pw
 addEventListener('click',async e=>{if(!e.target.closest('[data-pwa]'))return;e.stopPropagation();closeDrawer();
  if(ip){ip.prompt();await ip.userChoice.catch(()=>{});ip=null;render(true)}
  else toast(es()?'En iPhone: Compartir → Agregar a inicio':'On iPhone: Share → Add to Home Screen')},true);
+// --- pantalla de carga al cambiar de sección o salir
+const nl=document.createElement('div');nl.id='nl';nl.setAttribute('role','status');document.body.appendChild(nl);
+let nt;const msg=x=>x?(es()?'Saliendo…':'Leaving…'):(es()?'Cargando…':'Loading…');
+function showNL(x,ms){nl.innerHTML=`${wm()}<div class="pb"></div><span>${msg(x)}</span>`;nl.classList.add('on');clearTimeout(nt);if(ms)nt=setTimeout(()=>nl.classList.remove('on'),ms)}
+const hideNL=()=>{clearTimeout(nt);nl.classList.remove('on')};
+addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey)return;
+ const a=e.target.closest('a[href]');
+ if(a&&!a.target&&/^https?:/i.test(a.href)&&new URL(a.href).origin!==location.origin){showNL(1);return}
+ const g=e.target.closest('[data-go]');if(g&&!g.dataset.act&&g.dataset.go!==location.hash)showNL(0,450)},true);
+addEventListener('beforeunload',()=>showNL(1));addEventListener('pagehide',()=>showNL(1));
+addEventListener('pageshow',hideNL);document.addEventListener('visibilitychange',()=>{if(!document.hidden)hideNL()});
+// --- compartir sesión con tarjeta (imagen con logo de Google I/O)
+const LOGOIMG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(LOGO.replace('<svg ','<svg width="552" height="120" '));
+const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+function wrapTxt(c,txt,w,max){const tk=/\s/.test(txt)?txt.split(/\s+/):[...txt],sep=/\s/.test(txt)?' ':'';const L=[];let cur='';
+ for(const x of tk){const tr=cur?cur+sep+x:x;if(c.measureText(tr).width>w&&cur){L.push(cur);cur=x}else cur=tr}
+ if(cur)L.push(cur);if(L.length>max){L.length=max;L[max-1]=L[max-1].replace(/\s*\S{0,3}$/,'')+'…'}return L}
+async function cardBlob(s){
+ const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),F='Roboto,"Google Sans",system-ui,"Segoe UI",sans-serif';
+ const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1a73e8');g.addColorStop(1,'#574ddd');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle='rgba(255,255,255,.07)';c.beginPath();c.arc(W-60,230,330,0,7);c.fill();c.beginPath();c.arc(120,H-120,260,0,7);c.fill();
+ const lg=await loadImg(LOGOIMG);if(lg)c.drawImage(lg,84,96,414,90);
+ c.textBaseline='alphabetic';
+ // etiqueta tipo + tema
+ const tg=topicTags(s)[0],lab=(tg?s.ty+' · '+tg.n:s.ty);c.font='600 34px '+F;const tw=c.measureText(lab).width+84;
+ c.fillStyle='rgba(255,255,255,.16)';c.beginPath();c.roundRect(84,300,tw,70,35);c.fill();
+ c.fillStyle=colorOf(s);c.beginPath();c.arc(84+36,335,10,0,7);c.fill();c.fillStyle='#fff';c.fillText(lab,84+58,347);
+ // título
+ c.font='700 84px '+F;c.fillStyle='#fff';const L=wrapTxt(c,s.t,W-168,5);let y=500;L.forEach(l=>{c.fillText(l,84,y);y+=100});
+ // detalles
+ y=Math.max(y+40,820);c.font='500 44px '+F;
+ const row=(t0,txt)=>{c.fillStyle='rgba(255,255,255,.7)';c.font='500 34px '+F;c.fillText(t0,84,y);c.fillStyle='#fff';c.font='500 44px '+F;const q=wrapTxt(c,txt,W-168,2);q.forEach((l,i)=>c.fillText(l,84,y+54+i*54));y+=54+q.length*54+54};
+ row(es()?'FECHA Y HORA':'DATE & TIME',fmtD(s.a)+' · '+fmtT(s.a)+' – '+fmtT(s.b)+' '+tzLabel());
+ const sp=s.sp.map(i=>(D.sp[i]||[''])[0]).filter(Boolean).join(', ');if(sp&&y<1130)row(es()?'PONENTES':'SPEAKERS',sp);
+ if(roomOf(s)&&y<1130)row(es()?'LUGAR':'LOCATION',roomOf(s));
+ // pie
+ c.fillStyle='rgba(255,255,255,.25)';c.fillRect(84,H-150,W-168,2);
+ c.fillStyle='#fff';c.font='600 38px '+F;c.fillText('Google I/O 2026',84,H-86);
+ c.font='400 32px '+F;c.fillStyle='rgba(255,255,255,.8)';const ft=location.host||'io.google/2026';c.textAlign='right';c.fillText(ft,W-84,H-86);c.textAlign='left';
+ return new Promise(r=>cv.toBlob(r,'image/png'))}
+async function shareCard(id){const s=byId[id];if(!s)return;toast(es()?'Generando tarjeta…':'Creating card…');
+ const u=location.href.split('#')[0]+'#/session/'+id,txt=t('share_text_session_detail',s.t,u);
+ try{const b=await cardBlob(s),f=new File([b],id.replace(/^io26-/,'io26-').slice(0,40)+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:s.t,text:txt,url:u})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(x){}toast(es()?'Imagen guardada y enlace copiado':'Image saved and link copied')}}
+ catch(e){if(e&&e.name!=='AbortError')toast(es()?'No se pudo crear la tarjeta':'Could not create the card')}}
+addEventListener('click',e=>{const b=e.target.closest('[data-act="share"]');if(!b||!b.dataset.id)return;e.stopPropagation();e.preventDefault();shareCard(b.dataset.id)},true);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
 </script>
