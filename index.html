@@ -753,7 +753,7 @@ const L=window.IOSCHED_LIVE,src=()=>!!(L.data||L.ann||L.fs);
 const X={en:{live_on:'Live',live_re:'Reconnecting…',live_off:'Offline',live_upd:'Updated %1$s',live_clock:'Live clock',soon_min:'In %1$d min',now_live:'Now',travel_title:'Travel',tv_bring:'What to bring',tv_bring_d:'Google I/O is an outdoor festival: bring sunscreen, a hat, a refillable water bottle and a light jacket for the evening.',tv_get:'Getting to Shoreline Amphitheatre',tv_get_d:'Shoreline Amphitheatre, 1 Amphitheatre Pkwy, Mountain View, CA. Use the Map tab to find entrances, parking and rideshare points.',tv_more:'Shuttles, parking and rideshare',tv_more_d:'Check the official site for current options: <a href="https://io.google/2026/" target="_blank" rel="noopener">io.google/2026</a>.',cl_search:'Search codelabs',ann_ago:'%1$s ago'},
 es:{live_on:'En vivo',live_re:'Reconectando…',live_off:'Sin conexión',live_upd:'Actualizado %1$s',live_clock:'Reloj en vivo',soon_min:'En %1$d min',now_live:'Ahora',travel_title:'Viaje',tv_bring:'Qué llevar',tv_bring_d:'Google I/O es un festival al aire libre: lleva protector solar, gorra, una botella reutilizable y una chamarra ligera para la noche.',tv_get:'Cómo llegar a Shoreline Amphitheatre',tv_get_d:'Shoreline Amphitheatre, 1 Amphitheatre Pkwy, Mountain View, CA. Usa la pestaña Mapa para ver entradas, estacionamiento y puntos de transporte.',tv_more:'Transporte, estacionamiento y viajes compartidos',tv_more_d:'Consulta las opciones vigentes en el sitio oficial: <a href="https://io.google/2026/" target="_blank" rel="noopener">io.google/2026</a>.',cl_search:'Buscar codelabs',ann_ago:'hace %1$s'}};
 for(const k in X)Object.assign(D.i18n[k]=D.i18n[k]||{},X[k]);
-const st2={ok:null,t:0,last:'',fail:0,next:0};let ANN=null,off=0;
+const st2=window.__st2={ok:null,t:0,last:'',fail:0,next:0};let ANN=null,off=0;
 // --- reloj sincronizado con el servidor (cabecera Date)
 const _n=Date.now.bind(Date);Date.now=()=>_n()+off;
 const sync=r=>{const h=r.headers&&r.headers.get('date');if(h){const o=Date.parse(h)-_n();if(!isNaN(o)&&Math.abs(o)>2000)off=o}};
@@ -1233,7 +1233,7 @@ function mark(sel,id,ts,label){const el=document.querySelector(sel);if(!el)retur
  const h='<i></i>'+label+' · '+ago(ts);if(u.innerHTML!==h)u.innerHTML=h;u.classList.toggle('old',!ts||now()-ts>12e4)}
 setInterval(()=>{
  mark('#dvnews','ust-news',newsT,es()?'Noticias':'News');
- mark('#ann','ust-ann',st2.t,es()?'Anuncios y agenda':'Announcements & schedule');
+ mark('#ann','ust-ann',(window.__st2||{}).t,es()?'Anuncios y agenda':'Announcements & schedule');
 },1000);
 })();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
