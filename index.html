@@ -272,6 +272,7 @@ const RTL=()=>['ar','fa'].includes(P.lang);
 // ---- icons / art
 const ic=(n,c='')=>`<span class="ic ${c}">${D.svg[n]||''}</span>`;
 const art=n=>D.svg[n]||'';
+D.svg.ic_nav_juego='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7 1.49 0 2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z" fill="#5F6368"/></svg>';
 // ---- time
 const TZ=-7*3600e3;
 const base0=ms=>Date.parse(ms);
@@ -345,13 +346,13 @@ const ytEmbed=u=>{const m=(u||'').match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)
 const initials=n=>(n||'?').trim()[0]||'?';
 
 // ================= shell / navigation =================
-const NAV=[['feed','title_home','ic_nav_home'],['schedule','title_schedule','ic_nav_schedule'],['agenda','agenda','ic_nav_agenda'],['codelabs','event_codelabs_title','ic_nav_codelabs'],['map','title_map','ic_nav_map'],['info','title_info','ic_nav_info'],['settings','settings_title','ic_nav_settings']];
+const NAV=[['feed','title_home','ic_nav_home'],['schedule','title_schedule','ic_nav_schedule'],['agenda','agenda','ic_nav_agenda'],['codelabs','event_codelabs_title','ic_nav_codelabs'],['map','title_map','ic_nav_map'],['juego','Juego','ic_nav_juego'],['info','title_info','ic_nav_info'],['settings','settings_title','ic_nav_settings']];
 const BOT=['schedule','agenda','codelabs','map','settings'];
 const go=h=>{location.hash=h};
 let R={name:'schedule',arg:'',arg2:''};
 function parseRoute(){const h=location.hash.replace(/^#\/?/,'');const [n,a,b]=h.split('/');R={name:n||'schedule',arg:decodeURIComponent(a||''),arg2:decodeURIComponent(b||'')}}
 function navHTML(cls){const g=(ids)=>ids.map(id=>{const [k,l,i]=NAV.find(x=>x[0]===id);const on=R.name===k||(k==='schedule'&&['session','search','speaker','feedback'].includes(R.name));return `<button class="nitem ${on?'on':''}" data-go="#/${k}">${ic(i)}<span>${esc(t(l))}</span></button>`}).join('');
-  return `<div class="logo">${art('io_logo_color')}<span>Google I/O</span></div>`+g(['feed','schedule','agenda','codelabs','map'])+'<hr>'+g(['info','settings'])}
+  return `<div class="logo">${art('io_logo_color')}<span>Google I/O</span></div>`+g(['feed','schedule','agenda','codelabs','map','juego'])+'<hr>'+g(['info','settings'])}
 function renderChrome(){
   $('#rail').innerHTML=navHTML();
   $('#drawer').innerHTML=navHTML();
@@ -498,7 +499,7 @@ function viewFeed(){
   else hero=`<div class="hero"><div class="art">${art('hashtag_io19')}</div><h2>${esc(t('onboarding_welcome_google_io_post'))}</h2></div>`;
   const di=ph==='during'?currentDayIdx():0,mine=sorted(S.filter(s=>dayIndexOf(s.a)===di&&(stars.has(s.i)||rsv[s.i])));
   const ups=ph==='during'?mine.filter(s=>s.b>n):mine;
-  const es_=(P.lang||'en').startsWith('es');let h=hero+`<div class="panel rcard" style="text-align:center"><h3 style="margin:0 0 10px">🎵 ${es_?'Radio en vivo':'Live radio'}</h3><div style="display:flex;align-items:center;justify-content:center;gap:14px"><button class="rp" aria-label="Play" style="width:48px;height:48px;border-radius:50%;border:0;background:#1a73e8;color:#fff;font-size:18px;cursor:pointer">▶</button><input class="rv" type="range" min="0" max="1" step="0.05" aria-label="Volumen" style="width:55%;accent-color:#1a73e8"></div><div class="rs" style="font-size:12px;margin-top:8px;min-height:15px"></div></div><div class="panel" style="text-align:center"><button class="btn fill brbtn" style="width:100%">🌐 ${es_?'Navegador':'Browser'}</button></div>`+annSection();
+  const es_=(P.lang||'en').startsWith('es');let h=hero+`<div class="panel rcard" style="text-align:center"><h3 style="margin:0 0 10px">🎵 ${es_?'Radio en vivo':'Live radio'}</h3><div style="display:flex;align-items:center;justify-content:center;gap:14px"><button class="rp" aria-label="Play" style="width:48px;height:48px;border-radius:50%;border:0;background:#1a73e8;color:#fff;font-size:18px;cursor:pointer">▶</button><input class="rv" type="range" min="0" max="1" step="0.05" aria-label="Volumen" style="width:55%;accent-color:#1a73e8"></div><div class="rs" style="font-size:12px;margin-top:8px;min-height:15px"></div></div>`+annSection();
   h+=`<div class="sech"><h3>${esc(t('feed_sessions_title'))}</h3><button class="btn" data-go="#/schedule" data-only="1">${esc(t('feed_view_full_schedule'))}</button></div>`;
   const fb=!ups.length&&ph!=='post'?sorted(S.filter(s=>s.b>n)).slice(0,10):[];
   h+=ups.length?feedCarousel(ups.slice(0,10)):fb.length?`<div class="meta" style="margin:0 4px 6px">${esc(es_?'Sin favoritos: te muestro lo que está pasando y lo que sigue':'No starred events: showing what is live and next')}</div>`+feedCarousel(fb):`<div class="panel"><p>${esc(t('feed_no_reserved_events'))}</p><button class="btn" data-go="#/schedule">${esc(t('feed_no_reserved_events_action'))}</button></div>`;
@@ -573,6 +574,10 @@ const my=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.
 const ilng=(x,z)=>x/(Math.pow(2,z)*256)*360-180;
 const ilat=(y,z)=>{const n=Math.PI-2*Math.PI*y/(Math.pow(2,z)*256);return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)))};
 const tileURL=(v,z,x,y)=>v==='day'?`https://tile.openstreetmap.org/${z}/${x}/${y}.png`:`https://${'abc'[(x+y)%3]}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png`;
+function viewJuego(){
+  bar('Juego');
+  $('#main').innerHTML=`<div style="position:absolute;inset:0;display:flex;flex-direction:column"><iframe src="juego/index.html" title="Juego" allow="fullscreen; autoplay; clipboard-write" allowfullscreen style="flex:1;width:100%;border:0;background:#111"></iframe><a href="juego/index.html" target="_blank" rel="noopener" style="text-align:center;font-size:12px;padding:8px;color:var(--p,#1a73e8);text-decoration:none">${P.lang&&P.lang.startsWith('es')?'Abrir en pantalla completa ↗':'Open fullscreen ↗'}</a></div>`;
+}
 function viewMap(){
   const cur=VARIANTS.find(v=>v[0]===MP.v);
   bar(t('title_map'));
@@ -708,7 +713,7 @@ function render(keep){
   parseRoute();const m=$('#main');const sc=keep?m.scrollTop:0,lp=keep&&$('#lpane')?$('#lpane').scrollTop:0;
   clearInterval(cdTimer);applyTheme();renderChrome();closeDrawer();
   if(!['schedule','session'].includes(R.name))m.dataset.x='';
-  const V={feed:viewFeed,schedule:()=>viewSchedule(),session:()=>viewSession(R.arg),speaker:()=>viewSpeaker(R.arg),feedback:()=>viewFeedback(R.arg),search:viewSearch,agenda:viewAgenda,codelabs:viewCodelabs,map:viewMap,info:viewInfo,settings:viewSettings,licenses:viewLicenses,ar:viewAR};
+  const V={feed:viewFeed,schedule:()=>viewSchedule(),session:()=>viewSession(R.arg),speaker:()=>viewSpeaker(R.arg),feedback:()=>viewFeedback(R.arg),search:viewSearch,agenda:viewAgenda,codelabs:viewCodelabs,map:viewMap,juego:viewJuego,info:viewInfo,settings:viewSettings,licenses:viewLicenses,ar:viewAR};
   (V[R.name]||V.schedule)();
   if(keep){m.scrollTop=sc;if($('#lpane'))$('#lpane').scrollTop=lp}
   if(R.name==='schedule')setTimeout(hintsMaybe,400);
@@ -722,11 +727,20 @@ render();
 if(!P.onboarded)drawOnb();
 // ================= splash / launcher (LauncherActivity + LaunchViewModel) =================
 (function(){const sp=document.getElementById('splash');if(!sp)return;
-  const MIN=0;
+  const MIN=1200;
   const hide=()=>{sp.dataset.done='1';sp.classList.remove('err');sp.classList.add('out');sp.setAttribute('aria-hidden','true');
     const rm=()=>sp.remove();sp.addEventListener('transitionend',rm,{once:true});setTimeout(rm,900)};
   const wait=Math.max(0,(window.__splashT||Date.now())+MIN-Date.now());
-  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(hide,wait)))})();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(hide,wait)));
+  /* pantalla de carga también al salir/volver */
+  const tpl=sp.cloneNode(true);tpl.dataset.done='1';tpl.classList.remove('err','out');tpl.removeAttribute('aria-hidden');
+  let cur=null,tm=0;
+  const show=()=>{clearTimeout(tm);if(cur&&cur.isConnected){cur.classList.remove('out');return}cur=tpl.cloneNode(true);(document.body||document.documentElement).appendChild(cur)};
+  const later=ms=>{clearTimeout(tm);tm=setTimeout(()=>{const c=cur;if(!c)return;cur=null;c.classList.add('out');setTimeout(()=>c.remove(),500)},ms)};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)show();else later(800)});
+  addEventListener('pagehide',show);addEventListener('beforeunload',show);
+  addEventListener('pageshow',e=>{if(e.persisted)later(800)});
+})();
 </script>
 <style>
 #live{position:absolute;left:12px;bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;background:var(--bg);box-shadow:var(--shadow);font-size:11.5px;color:var(--tx2);font-variant-numeric:tabular-nums;cursor:pointer}
@@ -747,7 +761,7 @@ details.pa{margin:0 12px}details.pa summary{padding:10px 4px;color:var(--pri);cu
    ann  : URL JSON con [{id,title,message,ts,color,priority}]
    fs   : ID de proyecto Firestore (colección fsColl) para anuncios, como la app Android
    every: ms entre consultas */
-window.IOSCHED_LIVE=Object.assign({data:'live.json',ann:'anuncios.json',fs:'',fsColl:'feed',every:10000,proxy:'https://proxy.cruzangelsaid34.workers.dev/?u='},window.IOSCHED_LIVE||{});
+window.IOSCHED_LIVE=Object.assign({data:'live.json',ann:'anuncios.json',fs:'',fsColl:'feed',every:10000},window.IOSCHED_LIVE||{});
 (function(){
 const L=window.IOSCHED_LIVE,src=()=>!!(L.data||L.ann||L.fs);
 const X={en:{live_on:'Live',live_re:'Reconnecting…',live_off:'Offline',live_upd:'Updated %1$s',live_clock:'Live clock',soon_min:'In %1$d min',now_live:'Now',travel_title:'Travel',tv_bring:'What to bring',tv_bring_d:'Google I/O is an outdoor festival: bring sunscreen, a hat, a refillable water bottle and a light jacket for the evening.',tv_get:'Getting to Shoreline Amphitheatre',tv_get_d:'Shoreline Amphitheatre, 1 Amphitheatre Pkwy, Mountain View, CA. Use the Map tab to find entrances, parking and rideshare points.',tv_more:'Shuttles, parking and rideshare',tv_more_d:'Check the official site for current options: <a href="https://io.google/2026/" target="_blank" rel="noopener">io.google/2026</a>.',cl_search:'Search codelabs',ann_ago:'%1$s ago'},
@@ -1278,54 +1292,6 @@ setInterval(()=>{const es=(document.documentElement.lang||navigator.language||'e
 function place(){const col=document.getElementById('col');if(!col)return;if(box.parentNode!==col)col.appendChild(box);
  const l=document.getElementById('live');if(l&&l.offsetWidth)box.style.left=(l.offsetLeft+l.offsetWidth+8)+'px'}
 
-})();
-</script>
-<script>
-/* Navegador integrado (iframe) */
-(()=>{
-const es=()=>(document.documentElement.lang||navigator.language||'en').startsWith('es');
-const LINKS=[['Wikipedia','https://es.wikipedia.org'],['Codelabs','https://codelabs.developers.google.com'],['Android Dev','https://developer.android.com'],['Google Dev Blog','https://developers.googleblog.com'],['web.dev','https://web.dev'],['MDN','https://developer.mozilla.org'],['Google I/O','https://io.google']];
-const st=document.createElement('style');
-st.textContent=`#ibr{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;background:var(--bg,#fff);color:var(--tx,#202124);padding-top:env(safe-area-inset-top)}
-#ibr.on{display:flex}
-#ibr .tb{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.25)}
-#ibr button{border:0;background:none;color:inherit;font-size:18px;width:36px;height:36px;border-radius:50%;cursor:pointer;flex:none}
-#ibr button:disabled{opacity:.3}
-#ibr input{flex:1;min-width:0;height:36px;border:0;border-radius:18px;padding:0 14px;font-size:14px;background:rgba(128,128,128,.18);color:inherit;outline:none}
-#ibr .ch{display:flex;gap:8px;overflow-x:auto;padding:8px;border-bottom:1px solid rgba(128,128,128,.2);scrollbar-width:none}
-#ibr .ch button{width:auto;height:30px;border-radius:15px;padding:0 12px;font-size:12px;background:rgba(66,133,244,.15);white-space:nowrap}
-#ibr iframe{flex:1;width:100%;border:0;background:#fff}
-#ibr .hint button.ob{width:auto;height:28px;border-radius:14px;padding:0 12px;font-size:12px;background:rgba(66,133,244,.18);margin-left:8px}
-#ibr button.px.on{background:rgba(52,168,83,.25)}
-#ibr .hint{font-size:11px;padding:6px 12px;color:var(--tx2,#5f6368)}
-#ibr .ld{height:2px;background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);width:0;transition:width .3s}`;
-document.head.appendChild(st);
-const o=document.createElement('div');o.id='ibr';
-o.innerHTML=`<div class="tb"><button class="x" aria-label="Cerrar">✕</button><button class="bk" aria-label="Atrás">◀</button><button class="fw" aria-label="Adelante">▶</button><button class="rl" aria-label="Recargar">⟳</button><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="px" aria-label="Proxy" title="Proxy" style="display:none">🛡</button><button class="ex" aria-label="Abrir en el navegador">↗</button></div><div class="ld"></div><div class="ch"></div><iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation" referrerpolicy="no-referrer" allow="fullscreen"></iframe><div class="hint"></div>`;
-document.body.appendChild(o);
-const q=s=>o.querySelector(s),fr=q('iframe'),inp=q('input'),bk=q('.bk'),fw=q('.fw'),ld=q('.ld'),pxb=q('.px');
-const PX=()=>String((window.IOSCHED_LIVE||{}).proxy||'');let pxOn=false;try{pxOn=localStorage.getItem('io-brpx')==='1'}catch(e){}
-const via=u=>(PX()&&pxOn&&u)?PX()+encodeURIComponent(u):u;
-function pxUI(){pxb.style.display=PX()?'':'none';pxb.classList.toggle('on',pxOn)}pxUI();
-let hist=[],i=-1;
-LINKS.forEach(([n,u])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(u);q('.ch').appendChild(b)});
-const norm=v=>{v=v.trim();if(!v)return '';if(/^https?:\/\//i.test(v))return v;if(/^[^\s]+\.[a-z]{2,}([\/?#]|$)/i.test(v))return 'https://'+v;return 'https://'+(es()?'es':'en')+'.wikipedia.org/w/index.php?search='+encodeURIComponent(v)};
-function show(){const u=hist[i]||'';inp.value=u;bk.disabled=i<=0;fw.disabled=i>=hist.length-1;
- const hn=q('.hint');hn.textContent=(es()?'Si sale en blanco, la página no permite abrirse aquí'+(PX()?': prueba 🛡 (proxy) o ':': ')+'ábrela en el navegador.':'If blank, the page blocks embedding'+(PX()?': try 🛡 (proxy) or ':': ')+'open it in your browser.');
- const ob=document.createElement('button');ob.className='ob';ob.textContent=es()?'Abrir ↗':'Open ↗';ob.onclick=()=>{if(hist[i])window.open(hist[i],'_blank','noopener')};hn.appendChild(ob);
- ld.style.width='30%';pxUI();fr.src=via(u)||'about:blank'}
-function go(v){const u=norm(v);if(!u)return;hist=hist.slice(0,i+1);hist.push(u);i=hist.length-1;show()}
-fr.addEventListener('load',()=>{ld.style.width='100%';setTimeout(()=>{ld.style.width='0'},300)});
-inp.addEventListener('keydown',e=>{if(e.key==='Enter'){go(inp.value);inp.blur()}});
-inp.addEventListener('focus',()=>inp.select());
-q('.x').onclick=()=>o.classList.remove('on');
-bk.onclick=()=>{if(i>0){i--;show()}};
-fw.onclick=()=>{if(i<hist.length-1){i++;show()}};
-q('.rl').onclick=()=>{if(hist[i]){ld.style.width='30%';fr.src=via(hist[i])}};
-pxb.onclick=()=>{pxOn=!pxOn;try{localStorage.setItem('io-brpx',pxOn?'1':'0')}catch(e){}pxUI();if(hist[i]){ld.style.width='30%';fr.src=via(hist[i])}};
-q('.ex').onclick=()=>{if(hist[i])window.open(hist[i],'_blank','noopener')};
-document.addEventListener('click',e=>{if(e.target.closest('.brbtn')){o.classList.add('on');if(!hist.length)go(LINKS[0][1]);else show()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&o.classList.contains('on'))o.classList.remove('on')});
 })();
 </script>
 </body>
