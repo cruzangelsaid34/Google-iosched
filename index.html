@@ -600,7 +600,7 @@ const TERM_CSS=`
 `;
 function termLoadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('No se pudo cargar '+src))};document.head.appendChild(s)})}
 async function termFetch(urls,onp){
-  let err;
+  const errs=[];
   for(const u of urls){
     try{
       const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status+' en '+u);
@@ -609,9 +609,9 @@ async function termFetch(urls,onp){
       for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;onp(n,+r.headers.get('content-length')||0)}
       const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}
       return out.buffer;
-    }catch(e){err=e}
+    }catch(e){errs.push(u.replace(/^https?:\/\//,'')+' → '+(e.message||e))}
   }
-  throw err||new Error('Sin fuentes disponibles');
+  throw new Error(errs.join(' | ')||'Sin fuentes disponibles');
 }
 const V86SRC=[
   {js:'https://cdn.jsdelivr.net/npm/v86/build/libv86.js',base:'https://cdn.jsdelivr.net/npm/v86/'},
@@ -620,9 +620,10 @@ const V86SRC=[
 ];
 const V86GH='https://cdn.jsdelivr.net/gh/copy/v86@master/bios/';
 const LXIMG={
-  buildroot:{n:'Buildroot (ligero, arranca rápido)',u:['https://k.copy.sh/buildroot-bzimage.bin'],kind:'bz'},
-  linux4:{n:'Linux 4 (ISO)',u:['https://k.copy.sh/linux4.iso','https://copy.sh/v86/images/linux4.iso'],kind:'cd'},
-  linux:{n:'Linux (ISO clásica)',u:['https://k.copy.sh/linux.iso','https://copy.sh/v86/images/linux.iso'],kind:'cd'},
+  buildroot:{n:'Buildroot (ligero, arranca rápido)',u:['https://i.copy.sh/buildroot-bzimage68.bin','https://k.copy.sh/buildroot-bzimage.bin'],kind:'bz'},
+  linux4:{n:'Linux 4 (ISO)',u:['https://i.copy.sh/linux4.iso','https://k.copy.sh/linux4.iso'],kind:'cd'},
+  tiny:{n:'Tiny Core 11 (ISO)',u:['https://i.copy.sh/TinyCore-11.0.iso'],kind:'cd'},
+  linux:{n:'Linux (ISO clásica)',u:['https://i.copy.sh/linux.iso','https://k.copy.sh/linux.iso'],kind:'cd'},
   custom:{n:'Otra imagen (pega la URL)',u:[],kind:'custom'}
 };
 async function termLoadV86(){
@@ -656,7 +657,7 @@ async function termStartLinux(){
       termFetch([S.base+'bios/vgabios.bin',V86GH+'vgabios.bin'])
     ]);
     const mb=n=>(n/1048576).toFixed(1)+' MB';
-    const img=await termFetch(urls,(n,t)=>termSet('lxStatus','Descargando Linux… '+mb(n)+(t?' / '+mb(t):'')));
+    const img=await termFetch(urls,(n,t)=>termSet('lxStatus','Descargando Linux… '+mb(n)+(t&&t>=n?' / '+mb(t):'')));
     termSet('lxStatus','Arrancando…');
     if(!TERM.screen){
       TERM.screen=document.createElement('div');
@@ -670,7 +671,7 @@ async function termStartLinux(){
     TERM.emu=new (window.V86||window.V86Starter)(o);
     termSet('lxStatus','Linux en marcha. Si pide login, escribe: root');
     termLinuxUI();
-  }catch(e){termSet('lxStatus',String(e.message||e)+' — la imagen puede no permitir descarga desde esta página; prueba otra o una URL propia.',1);go.disabled=false}
+  }catch(e){termSet('lxStatus','No se pudo cargar: '+String(e.message||e)+' — prueba otra imagen o pega una URL propia.',1);go.disabled=false}
 }
 function termLinuxUI(){
   const on=!!TERM.emu;
