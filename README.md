@@ -9,6 +9,8 @@ Versión web instalable (PWA) de la app iosched de Google I/O, en un solo archiv
 2. Settings → Pages → Branch `main` / root.
 
 ## Tiempo real
+Por defecto lee `live.json` (agenda) y `anuncios.json` (avisos) del propio sitio cada 10 s: edita y sube esos archivos a GitHub y la app se actualiza sola, sin recargar.
+
 Edita `window.IOSCHED_LIVE` al final de `index.html`:
 - `data`: URL JSON con `s, sp, rooms, cl, ag, tags, map, cfg, ann` (se mezcla por `id`)
 - `ann`: URL JSON con anuncios `[{id,title,message,ts,color}]`
