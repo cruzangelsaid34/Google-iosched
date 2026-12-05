@@ -690,7 +690,7 @@ function termSend(){
 }
 function termTabLinux(b){
   b.innerHTML=`<div class="trm-ctl"><select id="lxImg">${Object.entries(LXIMG).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('')}</select><input id="lxUrl" placeholder="https://…/imagen.iso" hidden><button class="trm-btn" id="lxGo">Iniciar Linux</button><button class="trm-btn sec" id="lxStop" hidden>Apagar</button></div>
-  <div class="trm-st" id="lxStatus">Linux real (x86) corriendo dentro de la app. Se descarga al iniciar (varios MB).</div>
+  <div class="trm-st" id="lxStatus">Linux real (x86) corriendo dentro de la app. Se descarga al iniciar (varios MB). [terminal v2]</div>
   <div class="trm-host" id="lxHost"></div>
   <div class="trm-kb" id="lxKb" hidden><input id="lxIn" placeholder="Escribe un comando y pulsa Enter" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"><button class="trm-btn" id="lxSend">Enviar</button><button class="trm-btn sec" data-k="c">Ctrl+C</button><button class="trm-btn sec" data-k="t">Tab</button><button class="trm-btn sec" data-k="e">Esc</button><button class="trm-btn sec" data-k="u">↑</button><button class="trm-btn sec" data-k="d">↓</button></div>`;
   const g=id=>document.getElementById(id);
