@@ -747,7 +747,7 @@ details.pa{margin:0 12px}details.pa summary{padding:10px 4px;color:var(--pri);cu
    ann  : URL JSON con [{id,title,message,ts,color,priority}]
    fs   : ID de proyecto Firestore (colección fsColl) para anuncios, como la app Android
    every: ms entre consultas */
-window.IOSCHED_LIVE=Object.assign({data:'live.json',ann:'anuncios.json',fs:'',fsColl:'feed',every:10000},window.IOSCHED_LIVE||{});
+window.IOSCHED_LIVE=Object.assign({data:'live.json',ann:'anuncios.json',fs:'',fsColl:'feed',every:10000,proxy:'https://proxy.cruzangelsaid34.workers.dev/?u='},window.IOSCHED_LIVE||{});
 (function(){
 const L=window.IOSCHED_LIVE,src=()=>!!(L.data||L.ann||L.fs);
 const X={en:{live_on:'Live',live_re:'Reconnecting…',live_off:'Offline',live_upd:'Updated %1$s',live_clock:'Live clock',soon_min:'In %1$d min',now_live:'Now',travel_title:'Travel',tv_bring:'What to bring',tv_bring_d:'Google I/O is an outdoor festival: bring sunscreen, a hat, a refillable water bottle and a light jacket for the evening.',tv_get:'Getting to Shoreline Amphitheatre',tv_get_d:'Shoreline Amphitheatre, 1 Amphitheatre Pkwy, Mountain View, CA. Use the Map tab to find entrances, parking and rideshare points.',tv_more:'Shuttles, parking and rideshare',tv_more_d:'Check the official site for current options: <a href="https://io.google/2026/" target="_blank" rel="noopener">io.google/2026</a>.',cl_search:'Search codelabs',ann_ago:'%1$s ago'},
@@ -1295,19 +1295,25 @@ st.textContent=`#ibr{position:fixed;inset:0;z-index:100000;display:none;flex-dir
 #ibr .ch{display:flex;gap:8px;overflow-x:auto;padding:8px;border-bottom:1px solid rgba(128,128,128,.2);scrollbar-width:none}
 #ibr .ch button{width:auto;height:30px;border-radius:15px;padding:0 12px;font-size:12px;background:rgba(66,133,244,.15);white-space:nowrap}
 #ibr iframe{flex:1;width:100%;border:0;background:#fff}
+#ibr .hint button.ob{width:auto;height:28px;border-radius:14px;padding:0 12px;font-size:12px;background:rgba(66,133,244,.18);margin-left:8px}
+#ibr button.px.on{background:rgba(52,168,83,.25)}
 #ibr .hint{font-size:11px;padding:6px 12px;color:var(--tx2,#5f6368)}
 #ibr .ld{height:2px;background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);width:0;transition:width .3s}`;
 document.head.appendChild(st);
 const o=document.createElement('div');o.id='ibr';
-o.innerHTML=`<div class="tb"><button class="x" aria-label="Cerrar">✕</button><button class="bk" aria-label="Atrás">◀</button><button class="fw" aria-label="Adelante">▶</button><button class="rl" aria-label="Recargar">⟳</button><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="ex" aria-label="Abrir en el navegador">↗</button></div><div class="ld"></div><div class="ch"></div><iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation" referrerpolicy="no-referrer" allow="fullscreen"></iframe><div class="hint"></div>`;
+o.innerHTML=`<div class="tb"><button class="x" aria-label="Cerrar">✕</button><button class="bk" aria-label="Atrás">◀</button><button class="fw" aria-label="Adelante">▶</button><button class="rl" aria-label="Recargar">⟳</button><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="px" aria-label="Proxy" title="Proxy" style="display:none">🛡</button><button class="ex" aria-label="Abrir en el navegador">↗</button></div><div class="ld"></div><div class="ch"></div><iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation" referrerpolicy="no-referrer" allow="fullscreen"></iframe><div class="hint"></div>`;
 document.body.appendChild(o);
-const q=s=>o.querySelector(s),fr=q('iframe'),inp=q('input'),bk=q('.bk'),fw=q('.fw'),ld=q('.ld');
+const q=s=>o.querySelector(s),fr=q('iframe'),inp=q('input'),bk=q('.bk'),fw=q('.fw'),ld=q('.ld'),pxb=q('.px');
+const PX=()=>String((window.IOSCHED_LIVE||{}).proxy||'');let pxOn=false;try{pxOn=localStorage.getItem('io-brpx')==='1'}catch(e){}
+const via=u=>(PX()&&pxOn&&u)?PX()+encodeURIComponent(u):u;
+function pxUI(){pxb.style.display=PX()?'':'none';pxb.classList.toggle('on',pxOn)}pxUI();
 let hist=[],i=-1;
 LINKS.forEach(([n,u])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(u);q('.ch').appendChild(b)});
 const norm=v=>{v=v.trim();if(!v)return '';if(/^https?:\/\//i.test(v))return v;if(/^[^\s]+\.[a-z]{2,}([\/?#]|$)/i.test(v))return 'https://'+v;return 'https://'+(es()?'es':'en')+'.wikipedia.org/w/index.php?search='+encodeURIComponent(v)};
 function show(){const u=hist[i]||'';inp.value=u;bk.disabled=i<=0;fw.disabled=i>=hist.length-1;
- q('.hint').textContent=es()?'Si una página sale en blanco, no permite abrirse aquí: usa ↗ para abrirla en el navegador.':'If a page stays blank it does not allow embedding: use ↗ to open it in your browser.';
- ld.style.width='30%';fr.src=u||'about:blank'}
+ const hn=q('.hint');hn.textContent=(es()?'Si sale en blanco, la página no permite abrirse aquí'+(PX()?': prueba 🛡 (proxy) o ':': ')+'ábrela en el navegador.':'If blank, the page blocks embedding'+(PX()?': try 🛡 (proxy) or ':': ')+'open it in your browser.');
+ const ob=document.createElement('button');ob.className='ob';ob.textContent=es()?'Abrir ↗':'Open ↗';ob.onclick=()=>{if(hist[i])window.open(hist[i],'_blank','noopener')};hn.appendChild(ob);
+ ld.style.width='30%';pxUI();fr.src=via(u)||'about:blank'}
 function go(v){const u=norm(v);if(!u)return;hist=hist.slice(0,i+1);hist.push(u);i=hist.length-1;show()}
 fr.addEventListener('load',()=>{ld.style.width='100%';setTimeout(()=>{ld.style.width='0'},300)});
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'){go(inp.value);inp.blur()}});
@@ -1315,7 +1321,8 @@ inp.addEventListener('focus',()=>inp.select());
 q('.x').onclick=()=>o.classList.remove('on');
 bk.onclick=()=>{if(i>0){i--;show()}};
 fw.onclick=()=>{if(i<hist.length-1){i++;show()}};
-q('.rl').onclick=()=>{if(hist[i]){ld.style.width='30%';fr.src=hist[i]}};
+q('.rl').onclick=()=>{if(hist[i]){ld.style.width='30%';fr.src=via(hist[i])}};
+pxb.onclick=()=>{pxOn=!pxOn;try{localStorage.setItem('io-brpx',pxOn?'1':'0')}catch(e){}pxUI();if(hist[i]){ld.style.width='30%';fr.src=via(hist[i])}};
 q('.ex').onclick=()=>{if(hist[i])window.open(hist[i],'_blank','noopener')};
 document.addEventListener('click',e=>{if(e.target.closest('.brbtn')){o.classList.add('on');if(!hist.length)go(LINKS[0][1]);else show()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&o.classList.contains('on'))o.classList.remove('on')});

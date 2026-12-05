@@ -29,6 +29,15 @@ Incluye `manifest.webmanifest`, `sw.js` (funciona sin conexión) e iconos. Se in
 (menú → Instalar app, o el botón "Instalar app" en Configuración). En iPhone: Compartir → Agregar a inicio.
 Requiere HTTPS (GitHub Pages lo da).
 
+## Navegador integrado y enlaces bloqueados
+Muchos sitios (Google, YouTube, X…) prohíben abrirse dentro de un iframe; eso no se puede evitar solo desde el navegador.
+Soluciones incluidas:
+- Botones **Abrir ↗** y **↗** abren cualquier enlace en una pestaña nueva.
+- **Proxy opcional (🛡)**: despliega `worker.js` en Cloudflare Workers (gratis: dash.cloudflare.com → Workers → Create → pega el código → Deploy),
+  y pon la URL en `window.IOSCHED_LIVE` al final de `index.html`: `proxy:'https://TU-WORKER.workers.dev/?u='`.
+  Aparece el botón 🛡 en el navegador para activarlo/desactivarlo. Algunas páginas con login o mucho JavaScript pueden no funcionar bien por proxy.
+  Aviso: el worker es público; no lo uses para contenido sensible ni inicies sesión en sitios a través de él.
+
 ## Créditos y licencia
 Basado en [Google I/O iosched](https://github.com/google/iosched), licenciado bajo Apache License 2.0
 (ver `LICENSE`). Este proyecto no está afiliado a Google.
